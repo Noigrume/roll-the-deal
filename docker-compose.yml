@@ -1,0 +1,90 @@
+services:
+  backend:
+    build: ./backend
+    container_name: bigdeal-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - BIGDEAL_DATABASE_URL=postgresql+asyncpg://bigdeal:bigdeal@db:5432/bigdeal
+      - BIGDEAL_REDIS_URL=redis://redis:6379/0
+      - BIGDEAL_SMTP_HOST=mailhog
+      - BIGDEAL_SMTP_PORT=1025
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  celery-worker:
+    build: ./backend
+    container_name: bigdeal-celery-worker
+    command: celery -A app.tasks.celery_app worker --loglevel=info
+    environment:
+      - BIGDEAL_DATABASE_URL=postgresql+asyncpg://bigdeal:bigdeal@db:5432/bigdeal
+      - BIGDEAL_REDIS_URL=redis://redis:6379/0
+      - BIGDEAL_SMTP_HOST=mailhog
+      - BIGDEAL_SMTP_PORT=1025
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  celery-beat:
+    build: ./backend
+    container_name: bigdeal-celery-beat
+    command: celery -A app.tasks.celery_app beat --loglevel=info
+    environment:
+      - BIGDEAL_DATABASE_URL=postgresql+asyncpg://bigdeal:bigdeal@db:5432/bigdeal
+      - BIGDEAL_REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    depends_on:
+      redis:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    container_name: bigdeal-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:16-alpine
+    container_name: bigdeal-db
+    environment:
+      - POSTGRES_USER=bigdeal
+      - POSTGRES_PASSWORD=bigdeal
+      - POSTGRES_DB=bigdeal
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bigdeal"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: bigdeal-redis
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: bigdeal-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:
