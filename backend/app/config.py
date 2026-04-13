@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     SCRAPING_INTERVAL_HOURS: int = 24
     SECRET_KEY: str = "dev-secret-key-change-in-production-a1b2c3d4e5f6"
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
+    BGG_API_TOKEN: str = ""
 
     model_config = {"env_prefix": "BIGDEAL_", "env_file": ".env", "extra": "ignore"}
 

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getDeals, getDealFilters } from "../services/api";
 import DealCard from "../components/DealCard";
-import AlertModal from "../components/AlertModal";
 import "./DealsPage.css";
 
 function DealsPage() {
@@ -11,7 +10,6 @@ function DealsPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [alertDeal, setAlertDeal] = useState(null);
   const debounceRef = useRef(null);
 
   const fetchDeals = useCallback(async (currentFilters, currentPage) => {
@@ -150,11 +148,7 @@ function DealsPage() {
         <>
           <div className="deals-grid">
             {deals.map((deal) => (
-              <DealCard
-                key={deal.id}
-                deal={deal}
-                onAlert={() => setAlertDeal(deal)}
-              />
+              <DealCard key={deal.id} deal={deal} />
             ))}
           </div>
 
@@ -178,10 +172,6 @@ function DealsPage() {
             </div>
           )}
         </>
-      )}
-
-      {alertDeal && (
-        <AlertModal deal={alertDeal} onClose={() => setAlertDeal(null)} />
       )}
     </div>
   );

@@ -5,20 +5,6 @@ from app.scrapers.base import ScrapedDeal
 LANGUAGE_HINTS_FR = ["français", "french", "vf", " fr"]
 LANGUAGE_HINTS_EN = ["english", "anglais", "vo", " en"]
 
-LANGUAGE_TAGS: dict[str, str] = {
-    "french": "fr",
-    "français": "fr",
-    "english": "en",
-    "spanish": "es",
-    "español": "es",
-    "german": "de",
-    "deutsch": "de",
-    "italian": "it",
-    "italiano": "it",
-    "portuguese": "pt",
-    "japanese": "ja",
-}
-
 UNIVERSE_KEYWORDS: dict[str, list[str]] = {
     "fantasy": ["d&d", "donjons", "dragons", "dungeons", "pathfinder", "fantasy", "warhammer fantasy", "osr"],
     "sci-fi": ["star wars", "traveller", "starfinder", "shadowrun", "cyberpunk", "sci-fi"],
@@ -35,14 +21,6 @@ def _detect_language_from_text(text: str, default: str = "fr") -> str:
     for hint in LANGUAGE_HINTS_EN:
         if hint in lower:
             return "en"
-    return default
-
-
-def _detect_language_from_tags(tags: list[str], default: str = "en") -> str:
-    for tag in tags:
-        tag_lower = tag.lower().strip()
-        if tag_lower in LANGUAGE_TAGS:
-            return LANGUAGE_TAGS[tag_lower]
     return default
 
 
@@ -91,7 +69,7 @@ class DealNormalizer:
             available=raw.get("available", True),
         )
 
-    def _normalize_drivethrurpg(self, raw: dict) -> ScrapedDeal | None:
+    def _normalize_ludum(self, raw: dict) -> ScrapedDeal | None:
         title = raw.get("title")
         url = raw.get("url")
         original_price = raw.get("original_price")
@@ -103,7 +81,7 @@ class DealNormalizer:
             return None
 
         description = raw.get("description", "")
-        tags = raw.get("tags", [])
+        combined_text = f"{title} {description}"
 
         return ScrapedDeal(
             title=title,
@@ -113,9 +91,10 @@ class DealNormalizer:
             discount_percent=round((1 - deal_price / original_price) * 100),
             url=url,
             image_url=raw.get("image_url"),
-            store="drivethrurpg",
-            language=_detect_language_from_tags(tags, default="en"),
-            universe_type=_detect_universe(f"{title} {description}"),
+            store="ludum",
+            language=_detect_language_from_text(combined_text, default="fr"),
+            universe_type=_detect_universe(combined_text),
             condition="new",
-            available=True,
+            available=raw.get("available", True),
         )
+

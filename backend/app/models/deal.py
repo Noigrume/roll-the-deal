@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Index, Integer, Numeric, String, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -26,6 +26,10 @@ class Deal(Base):
     universe_type: Mapped[str] = mapped_column(String(50), nullable=False)
     condition: Mapped[str] = mapped_column(String(20), nullable=False, default="new")
     available: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    game_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("rpg_games.id"), nullable=True
+    )
+    game = relationship("RpgGame", lazy="selectin")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

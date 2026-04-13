@@ -1,0 +1,140 @@
+.alerts-page {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.alerts-page h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.alerts-search {
+  position: relative;
+}
+
+.alerts-search-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #fff;
+}
+
+.alerts-search-input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.alerts-loading {
+  font-size: 0.85rem;
+  color: #999;
+  padding: 0.3rem 0;
+}
+
+.alerts-results {
+  list-style: none;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  max-height: 400px;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+}
+
+.alerts-result-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.alerts-result-item:last-child {
+  border-bottom: none;
+}
+
+.alerts-result-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #f0f0f0;
+  flex-shrink: 0;
+}
+
+.alerts-result-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.alerts-result-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.alerts-result-year {
+  color: #999;
+  font-size: 0.8rem;
+  margin-left: 0.3rem;
+}
+
+.alerts-follow-btn {
+  padding: 0.4rem 0.75rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.alerts-follow-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.alerts-follow-btn:disabled {
+  opacity: 0.5;
+}
+
+.alerts-inline-form {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.alerts-email-input {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  width: 180px;
+}
+
+.alerts-email-input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.alerts-feedback {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.alerts-feedback.success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.alerts-feedback.error {
+  background: #fee2e2;
+  color: #991b1b;
+}

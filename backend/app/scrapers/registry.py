@@ -29,7 +29,7 @@ registry = ScraperRegistry()
 
 # Auto-register scrapers
 from app.scrapers.philibert import PhilibertScraper  # noqa: E402
-from app.scrapers.drivethrurpg import DriveThruRPGScraper  # noqa: E402
+from app.scrapers.ludum import LudumScraper  # noqa: E402
 
 registry.register(PhilibertScraper)
-registry.register(DriveThruRPGScraper)
+registry.register(LudumScraper)

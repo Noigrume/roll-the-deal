@@ -4,13 +4,14 @@ import logging
 from app.database import async_session
 from app.scrapers.registry import registry
 from app.services.deal_service import DealService
+from app.services.matcher import match_and_notify
 from app.tasks.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
 
 
 async def _scrape_all() -> dict[str, int]:
-    """Run all scrapers, store raw data, normalize, and check alerts."""
+    """Run all scrapers, store raw data, normalize, and match subscriptions."""
     deal_service = DealService()
     results: dict[str, int] = {}
 
@@ -41,13 +42,13 @@ async def _scrape_all() -> dict[str, int]:
         except Exception:
             logger.exception("Failed to process raw scrapes")
 
-    # Step 3: Check alerts
+    # Step 3: Match deals against subscriptions and notify
     async with async_session() as db:
         try:
-            notified = await deal_service.check_alerts(db)
-            results["_alerts"] = notified
+            notified = await match_and_notify(db)
+            results["_subscriptions"] = notified
         except Exception:
-            logger.exception("Failed to check alerts")
+            logger.exception("Failed to match subscriptions")
 
     return results
 

@@ -7,8 +7,8 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from app.api.alerts import router as alerts_router
 from app.api.deals import router as deals_router
+from app.api.rpg import router as rpg_router
 from app.config import get_settings
 from app.database import Base, engine
 
@@ -19,6 +19,12 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+    # Initial scrape on startup
+    from app.tasks.scraping import _scrape_all
+
+    asyncio.create_task(_scrape_all())
+
     yield
     await engine.dispose()
 
@@ -70,7 +76,7 @@ app.add_middleware(
 app.add_middleware(RateLimitMiddleware, max_requests=60, window_seconds=60)
 
 app.include_router(deals_router, prefix="/api")
-app.include_router(alerts_router, prefix="/api")
+app.include_router(rpg_router, prefix="/api")
 
 
 @app.get("/health")

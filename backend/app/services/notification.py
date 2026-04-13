@@ -5,7 +5,6 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 from app.config import get_settings
-from app.models.alert import PriceAlert
 from app.models.deal import Deal
 
 logger = logging.getLogger(__name__)
@@ -39,7 +38,7 @@ EMAIL_TEMPLATE = """\
     </a>
   </div>
   <div style="padding: 10px 20px; font-size: 0.8em; color: #999; text-align: center;">
-    <p>You received this because you set up an alert for &ldquo;{alert_title}&rdquo; on Big Deal.</p>
+    <p>You received this because you subscribed to &ldquo;{game_name}&rdquo; on Big Deal.</p>
   </div>
 </body>
 </html>
@@ -50,8 +49,8 @@ class NotificationService:
     def __init__(self):
         self.settings = get_settings()
 
-    async def send_deal_alert(
-        self, email: str, deal: Deal, alert: PriceAlert
+    async def send_subscription_alert(
+        self, email: str, deal: Deal, game_name: str
     ) -> None:
         html = EMAIL_TEMPLATE.format(
             title=deal.title,
@@ -60,7 +59,7 @@ class NotificationService:
             deal_price=float(deal.deal_price),
             discount_percent=deal.discount_percent,
             url=deal.url,
-            alert_title=alert.game_title,
+            game_name=game_name,
         )
 
         message = MIMEMultipart("alternative")

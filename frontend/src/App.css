@@ -62,6 +62,25 @@ select {
   color: #888;
 }
 
+.nav {
+  margin-left: auto;
+}
+
+.nav-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #2563eb;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-link:hover {
+  background: #2563eb;
+  color: #fff;
+}
+
 .main {
   max-width: 1200px;
   width: 100%;

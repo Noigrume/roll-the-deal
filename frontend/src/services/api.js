@@ -44,17 +44,22 @@ export async function getDealFilters() {
   return data;
 }
 
-export async function createAlert(alertData) {
-  const { data } = await client.post("/alerts", alertData);
+export async function searchRpg(query) {
+  const { data } = await client.get("/rpg/search", { params: { q: query } });
   return data;
 }
 
-export async function getAlerts(email) {
-  const { data } = await client.get("/alerts", { params: { email } });
+export async function createSubscription(subData) {
+  const { data } = await client.post("/subscriptions", subData);
   return data;
 }
 
-export async function deleteAlert(id) {
-  const { data } = await client.delete(`/alerts/${id}`);
+export async function getSubscriptions(email) {
+  const { data } = await client.get("/subscriptions", { params: { email } });
+  return data;
+}
+
+export async function deleteSubscription(id) {
+  const { data } = await client.delete(`/subscriptions/${id}`);
   return data;
 }

@@ -2,6 +2,7 @@ from app.scrapers.base import BaseScraper
 
 BASE_URL = "https://www.philibertnet.com"
 PROMO_URL = f"{BASE_URL}/fr/392-jeux-de-role/s-42/en_stock-oui/en_promotion-oui"
+SEARCH_URL = f"{BASE_URL}/fr/recherche"
 
 
 def _parse_price(text: str) -> float:
@@ -96,3 +97,26 @@ class PhilibertScraper(BaseScraper):
             "image_url": image_url,
             "available": True,
         }
+
+    async def search_product(self, query: str) -> list[dict]:
+        """Search Philibert for products matching query."""
+        url = f"{SEARCH_URL}?search_query={query}&orderby=relevance"
+        self.logger.info("Searching Philibert: %s", url)
+
+        try:
+            soup = await self._fetch_page(url)
+        except Exception:
+            self.logger.exception("Failed to search Philibert for '%s'", query)
+            return []
+
+        results: list[dict] = []
+        for card in soup.select("li.ajax_block_product"):
+            try:
+                raw = self._parse_card(card)
+                if raw:
+                    results.append(raw)
+            except Exception:
+                continue
+
+        self.logger.info("Search '%s' found %d products", query, len(results))
+        return results

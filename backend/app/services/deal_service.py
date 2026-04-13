@@ -1,23 +1,19 @@
 import logging
-from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.alert import PriceAlert
 from app.models.deal import Deal
 from app.models.raw_scrape import RawScrape
 from app.scrapers.base import ScrapedDeal
 from app.services.normalizer import DealNormalizer
-from app.services.notification import NotificationService
 
 logger = logging.getLogger(__name__)
 
 
 class DealService:
     def __init__(self):
-        self.notification_service = NotificationService()
         self.normalizer = DealNormalizer()
 
     async def store_raw_data(
@@ -104,62 +100,3 @@ class DealService:
             upserted += 1
 
         return upserted
-
-    async def check_alerts(self, db: AsyncSession) -> int:
-        """Check active alerts against current deals. Returns notification count."""
-        cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
-
-        alert_stmt = select(PriceAlert).where(
-            PriceAlert.active.is_(True),
-            (
-                (PriceAlert.last_notified_at.is_(None))
-                | (PriceAlert.last_notified_at < cutoff)
-            ),
-        )
-        result = await db.execute(alert_stmt)
-        alerts = result.scalars().all()
-
-        if not alerts:
-            return 0
-
-        notifications_sent = 0
-
-        for alert in alerts:
-            deal_stmt = select(Deal).where(
-                Deal.available.is_(True),
-                Deal.title.ilike(f"%{alert.game_title}%"),
-            )
-
-            if alert.price_threshold is not None and not alert.notify_any_promo:
-                deal_stmt = deal_stmt.where(
-                    Deal.deal_price <= alert.price_threshold
-                )
-
-            deal_result = await db.execute(deal_stmt)
-            matching_deals = deal_result.scalars().all()
-
-            if not matching_deals:
-                continue
-
-            for deal in matching_deals:
-                try:
-                    await self.notification_service.send_deal_alert(
-                        alert.email, deal, alert
-                    )
-                    notifications_sent += 1
-                except Exception:
-                    logger.exception(
-                        "Failed to notify %s for deal '%s'",
-                        alert.email,
-                        deal.title,
-                    )
-
-            await db.execute(
-                update(PriceAlert)
-                .where(PriceAlert.id == alert.id)
-                .values(last_notified_at=datetime.now(timezone.utc))
-            )
-
-        await db.commit()
-        logger.info("Sent %d alert notifications", notifications_sent)
-        return notifications_sent

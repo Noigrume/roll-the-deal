@@ -1,6 +1,6 @@
 import "./DealCard.css";
 
-function DealCard({ deal, onAlert }) {
+function DealCard({ deal }) {
   return (
     <div className="deal-card">
       <div className="deal-image">
@@ -52,9 +52,6 @@ function DealCard({ deal, onAlert }) {
               Voir l'offre
             </a>
           )}
-          <button className="btn btn-secondary" onClick={onAlert}>
-            Suivre
-          </button>
         </div>
       </div>
     </div>
